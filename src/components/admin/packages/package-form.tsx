@@ -66,9 +66,7 @@ function PackageFormFields({
             }}
           />
         </Field>
-        <Field label="الرابط (slug)" error={formState.errors.slug?.message}>
-          <input className="admin-input" dir="ltr" {...register("slug")} />
-        </Field>
+        <details className="rounded-md border border-border p-3"><summary className="cursor-pointer text-xs font-semibold">الرابط (إعداد متقدم)</summary><Field label="الرابط (slug)" error={formState.errors.slug?.message}><input className="admin-input" dir="ltr" {...register("slug")} /></Field></details>
         <Field
           label="الشعار الفرعي (اختياري)"
           error={formState.errors.tagline?.message}
@@ -109,7 +107,7 @@ function PackageFormFields({
           label="دورة الفوترة (اختياري)"
           error={formState.errors.billingPeriod?.message}
         >
-          <input className="admin-input" {...register("billingPeriod")} />
+          <input className="admin-input" list="package-billing-periods" {...register("billingPeriod")} /><datalist id="package-billing-periods"><option value="شهريًا"/><option value="مرة واحدة"/></datalist>
         </Field>
         <Field
           label="مدة البدء (اختياري)"
@@ -141,6 +139,7 @@ function PackageFormFields({
           {commercial?<input type="checkbox" {...register("isFeatured")} />:<input type="checkbox" checked={watch("isFeatured")} disabled readOnly/>}
           باقة مميزة (Featured)
         </label>
+        {pkg?.status==="PUBLISHED"&&<p className="sm:col-span-2 rounded-lg bg-amber-50 p-3 text-xs text-amber-900">هذه الباقة منشورة؛ حفظ تعديلات السعر والمحتوى يطبقها فورًا على الموقع.</p>}
         <p className="sm:col-span-2 text-xs text-foreground-muted">
           تمييز الباقات يحتاج مسؤولًا. عند التفعيل تُلغى المميزة من أي باقة أخرى.
         </p>
@@ -237,15 +236,15 @@ function PackageFormFields({
 }
 
 export function PackageForm({
-  pkg,commercial=false,
+  pkg,commercial=false,preset,
   onDone,
 }: {
-  pkg?: PackageWithFeatures;commercial?:boolean;
+  pkg?: PackageWithFeatures;commercial?:boolean;preset?:PackageFormInput;
   onDone: () => void;
 }) {
   const router = useRouter();
 
-  const defaultValues: PackageFormInput = {
+  const defaultValues: PackageFormInput = !pkg&&preset?structuredClone(preset):{
     slug: pkg?.slug ?? "",
     name: pkg?.name ?? "",
     tagline: pkg?.tagline ?? "",
@@ -272,9 +271,11 @@ export function PackageForm({
     <AdminEntityForm
       schema={packageInputSchema}
       defaultValues={defaultValues}
-      action={input =>
-        pkg ? updatePackageAction(pkg.id, input) : createPackageAction(input)
-      }
+      action={async input => {
+        if(pkg?.status==="PUBLISHED"&&!window.confirm("هذه الباقة منشورة. حفظ التعديلات يغيّر الأسعار والمحتوى على الموقع فورًا. متابعة؟"))return {ok:false as const,error:"لم تُحفظ التعديلات."};
+        return pkg ? updatePackageAction(pkg.id,input) : createPackageAction(input);
+      }}
+      submitLabel={pkg?"حفظ التعديلات":"حفظ كمسودة"}
       onSuccess={() => {
         onDone();
         router.refresh();
