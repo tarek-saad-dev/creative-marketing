@@ -1,5 +1,6 @@
 "use client";
 
+import type {PackageFormInput} from "@/lib/validation/admin/package";
 import { Plus, Pencil } from "lucide-react";
 import { AdminFormDialog } from "@/components/admin/admin-form-dialog";
 import { PackageForm } from "@/components/admin/packages/package-form";
@@ -7,11 +8,11 @@ import type { Package, PackageFeature } from "@/generated/prisma";
 
 type PackageWithFeatures = Omit<Package,"originalPrice"> & {originalPrice:string|null} & { features: PackageFeature[] };
 
-export function CreatePackageDialog({commercial=false,initialOpen=false}:{commercial?:boolean;initialOpen?:boolean}={}) {
+export function CreatePackageDialog({commercial=false,initialOpen=false,preset,triggerLabel="إضافة باقة"}:{commercial?:boolean;initialOpen?:boolean;preset?:PackageFormInput;triggerLabel?:string}={}) {
   return (
     <AdminFormDialog
       initialOpen={initialOpen}
-      title="إضافة باقة جديدة"
+      title={preset?"تجهيز مسودة: "+preset.name:"إضافة باقة جديدة"}
       widthClassName="max-w-3xl"
       trigger={open => (
         <button
@@ -20,11 +21,11 @@ export function CreatePackageDialog({commercial=false,initialOpen=false}:{commer
           className="inline-flex h-9 items-center gap-1.5 rounded-md bg-primary px-3.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
         >
           <Plus className="h-4 w-4" />
-          إضافة باقة
+          {triggerLabel}
         </button>
       )}
     >
-      {close => <PackageForm commercial={commercial} onDone={close} />}
+      {close => <PackageForm commercial={commercial} preset={preset} onDone={close} />}
     </AdminFormDialog>
   );
 }

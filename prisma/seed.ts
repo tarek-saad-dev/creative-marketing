@@ -424,32 +424,9 @@ async function seedPackages() {
       },
     });
 
-    const hasConfiguredPrice =
-      existing?.originalPrice !== null &&
-      existing?.originalPrice !== undefined &&
-      Number(existing.originalPrice.toString()) > 0;
-
-    const saved = existing
-      ? await prisma.package.update({
-          where: { slug: pkg.slug },
-          data: {
-            name: pkg.name,
-            tagline: pkg.tagline,
-            description: pkg.description,
-            idealFor: pkg.idealFor,
-            isFeatured: pkg.isFeatured,
-            displayOrder: pkg.displayOrder,
-            deletedAt: null,
-            // Preserve manually configured prices/status; otherwise keep draft + null price.
-            ...(hasConfiguredPrice
-              ? {}
-              : {
-                  originalPrice: null,
-                  status: ContentStatus.DRAFT,
-                }),
-          },
-        })
-      : await prisma.package.create({
+    // Seed initializes missing packages only; never overwrite CMS edits or revive deleted packages.
+    if(existing)continue;
+    const saved = await prisma.package.create({
           data: {
             slug: pkg.slug,
             name: pkg.name,
@@ -457,7 +434,7 @@ async function seedPackages() {
             description: pkg.description,
             idealFor: pkg.idealFor,
             originalPrice: null,
-            currency: "SAR",
+            currency: "EGP",
             isFeatured: pkg.isFeatured,
             status: ContentStatus.DRAFT,
             displayOrder: pkg.displayOrder,
