@@ -50,6 +50,28 @@ try{
  await owner.getByRole("heading",{name:"Launch Kit",exact:true}).waitFor();
  const packagePublic=await guest.request.get(base+"/");assert.ok(!(await packagePublic.text()).includes("Launch Kit"),"Proposed package leaked before publication");
  console.log("PASS: package proposal draft, price calculator and public draft isolation");
+ const guestPricing=await guest.request.get(base+"/preview/pricing",{maxRedirects:0});assert.ok([302,303,307,308].includes(guestPricing.status()),"Pricing preview must be private");
+ await expectRedirect(editor,"/preview/pricing","/admin");
+ for(const width of [1440,390,320]){
+  await owner.setViewportSize({width,height:900});
+  const pricingResponse=await owner.goto(base+"/preview/pricing");assert.ok(pricingResponse?.ok());
+  const studio=owner.locator("[data-growth-studio]");
+  await studio.waitFor();
+  assert.equal(await studio.locator("[data-active-package]").getAttribute("data-active-package"),"brand-presence");
+  await studio.getByRole("button",{name:/CONTENT ENGINE|Content Engine/}).click();
+  await studio.locator('[data-active-package="content-engine"]').waitFor();
+  await studio.getByRole("button",{name:"الباقة التالية",exact:true}).click();
+  await studio.locator('[data-active-package="growth-partner"]').waitFor();
+  assert.ok(await studio.getByRole("button",{name:"الباقة التالية",exact:true}).isDisabled());
+  await studio.getByRole("button",{name:/Launch Kit/}).click();
+  await studio.locator('[data-active-package="launch-kit"]').waitFor();
+  assert.equal(await studio.getByRole("button",{name:/اختر Launch Kit/}).count(),0,"Preview must not submit leads");
+  await overflow(owner,"growth studio "+width);
+  if(width!==320)await owner.screenshot({path:"qa-admin-artifacts/pricing-"+width+".png",fullPage:true,animations:"disabled"});
+ }
+ await owner.emulateMedia({reducedMotion:"reduce"});await owner.reload();await owner.locator('[data-growth-studio][data-paused="true"]').waitFor();await owner.emulateMedia({reducedMotion:"no-preference"});
+ await owner.setViewportSize({width:1440,height:900});
+ console.log("PASS: private growth studio, five package selection, three widths, reduced motion, read-only CTA");
  await visit(owner,"/admin/pages?section=packages");await owner.getByLabel("عنوان الباقات",{exact:true}).waitFor();
  await expectRedirect(editor,"/admin/website","/admin");
  console.log("PASS: guided website journey, deep-linked editor and role restriction");
