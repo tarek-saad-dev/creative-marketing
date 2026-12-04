@@ -28,3 +28,10 @@
 @media(max-width:850px){.spotlight{grid-template-columns:1fr}.stage{aspect-ratio:1.35;min-height:0}.heroObject{width:26%}.floatLeft,.floatRight{width:25%}.floatLeft{left:14%}.floatRight{right:14%}.stage[data-kind="3"] .heroObject,.stage[data-kind="4"] .heroObject{width:31%}.copy h3{font-size:clamp(1.5rem,5vw,2.6rem)}}
 @media(max-width:480px){.selector{grid-template-columns:repeat(2,minmax(0,1fr))}.choice{min-height:4.8rem;padding:.65rem}.choice strong{font-size:.95rem}.stage{aspect-ratio:1.05}.heroObject{width:37%}.floatLeft,.floatRight{width:32%}.floatLeft{left:5%}.floatRight{right:5%}.stage[data-kind="3"] .heroObject,.stage[data-kind="4"] .heroObject{width:42%}.objectFace{border-radius:.85rem}.posterLeft,.posterRight{border-radius:.6rem}.stageCaption{font-size:.43rem}.selectorHeader{letter-spacing:0;font-size:.58rem}}
 @media(prefers-reduced-motion:reduce){.choice,.arrows button{transition:none}.choice:hover{transform:none}}.studio[data-paused=true] .choice{transition:none}.studio[data-paused=true] .choice:hover{transform:none}
+
+/* Compositor-only artwork animation. No offscreen animation loops or extra JS timers. */
+.stage[data-moving="true"] .floatLeft{animation:growthFloat 6s ease-in-out infinite}.stage[data-moving="true"] .floatRight{animation:growthFloat 7s ease-in-out infinite reverse}.stage[data-moving="true"] .heroObject{animation:growthFloat 5s ease-in-out infinite}
+@keyframes growthFloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
+.customArtwork{position:relative;aspect-ratio:1.02;overflow:hidden;border-radius:1.4rem;background:radial-gradient(ellipse,#5544a1,#262068);border:1px solid #ffffff20}
+@media(max-width:850px){.customArtwork{aspect-ratio:1.35}}@media(max-width:480px){.customArtwork{aspect-ratio:1.05}}
+@media(prefers-reduced-motion:reduce){.stage .floatLeft,.stage .floatRight,.stage .heroObject{animation:none!important}.studio .visual,.studio .copy{transform:none!important;opacity:1!important}}

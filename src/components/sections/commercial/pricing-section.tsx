@@ -9,7 +9,9 @@ import { DistributedProof } from "@/components/sections/commercial/distributed-p
 import type { PublicPackageCard } from "@/server/services/commercial-landing.service";
 import type { PublicTestimonial } from "@/server/services/commercial-landing.service";
 
+import type {PackageArtworks} from "@/lib/content/package-artwork";
 type PricingSectionProps = {
+  artworks?:PackageArtworks;
   packages: PublicPackageCard[];
   featuredTestimonial?: PublicTestimonial | null;
   hasActiveOffer: boolean;
@@ -21,7 +23,7 @@ export function PricingSection({
   packages,
   featuredTestimonial,
   hasActiveOffer,
-  title,preview=false,
+  title,preview=false,artworks,
 }: PricingSectionProps) {
   return (
     <CinematicSection
@@ -66,7 +68,7 @@ export function PricingSection({
           </div>
         ) : (
           <>
-            <GrowthStudio packages={packages} preview={preview}/>
+            <GrowthStudio packages={packages} preview={preview} artworks={artworks}/>
 
             {featuredTestimonial ? (
               <DistributedProof

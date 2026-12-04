@@ -50,6 +50,9 @@ try{
  await owner.getByRole("heading",{name:"Launch Kit",exact:true}).waitFor();
  const packagePublic=await guest.request.get(base+"/");assert.ok(!(await packagePublic.text()).includes("Launch Kit"),"Proposed package leaked before publication");
  console.log("PASS: package proposal draft, price calculator and public draft isolation");
+ const launchArticle=owner.locator("article").filter({has:owner.getByRole("heading",{name:"Launch Kit",exact:true})});
+ await launchArticle.getByRole("button",{name:"تعديل الشكل",exact:true}).click();
+ const artDialog=owner.getByRole("dialog");await artDialog.getByLabel("لون الباقة",{exact:true}).selectOption("mint");await artDialog.getByLabel("طابع المجسم",{exact:true}).selectOption("growth");await artDialog.getByRole("button",{name:"حفظ تصميم الباقة",exact:true}).click();await artDialog.waitFor({state:"hidden"});
  const guestPricing=await guest.request.get(base+"/preview/pricing",{maxRedirects:0});assert.ok([302,303,307,308].includes(guestPricing.status()),"Pricing preview must be private");
  await expectRedirect(editor,"/preview/pricing","/admin");
  for(const width of [1440,390,320]){
@@ -65,11 +68,14 @@ try{
   assert.ok(await studio.getByRole("button",{name:"الباقة التالية",exact:true}).isDisabled());
   await studio.getByRole("button",{name:/Launch Kit/}).click();
   await studio.locator('[data-active-package="launch-kit"]').waitFor();
+  assert.equal(await studio.locator("[data-kind]").getAttribute("data-kind"),"4");assert.equal(await studio.evaluate(el=>el.style.getPropertyValue("--growth-accent")),"#27e8c7");
   assert.equal(await studio.getByRole("button",{name:/اختر Launch Kit/}).count(),0,"Preview must not submit leads");
   await overflow(owner,"growth studio "+width);
   if(width!==320)await owner.screenshot({path:"qa-admin-artifacts/pricing-"+width+".png",fullPage:true,animations:"disabled"});
  }
- await owner.emulateMedia({reducedMotion:"reduce"});await owner.reload();await owner.locator('[data-growth-studio][data-paused="true"]').waitFor();await owner.emulateMedia({reducedMotion:"no-preference"});
+ await owner.emulateMedia({reducedMotion:"reduce"});await owner.waitForFunction(()=>matchMedia("(prefers-reduced-motion: reduce)").matches);await owner.locator('[data-growth-studio][data-paused="true"]').waitFor();
+ assert.equal(await owner.locator("[data-growth-studio] [data-moving]").getAttribute("data-moving"),"false");
+ await owner.reload();await owner.locator('[data-growth-studio][data-paused="true"]').waitFor();await owner.emulateMedia({reducedMotion:"no-preference"});
  await owner.setViewportSize({width:1440,height:900});
  console.log("PASS: private growth studio, five package selection, three widths, reduced motion, read-only CTA");
  await visit(owner,"/admin/pages?section=packages");await owner.getByLabel("عنوان الباقات",{exact:true}).waitFor();

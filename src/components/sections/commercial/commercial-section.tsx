@@ -4,6 +4,7 @@ import { ProcessSection } from "@/components/sections/commercial/process-section
 import { TestimonialsSection } from "@/components/sections/commercial/testimonials-section";
 import { FaqSection } from "@/components/sections/commercial/faq-section";
 import { FinalConversionSection } from "@/components/sections/commercial/final-conversion-section";
+import {PACKAGE_ART_KEY,readPackageArtworks} from "@/lib/content/package-artwork";
 import type {HomeLayout} from "@/lib/content/homepage-editor";
 import type { LandingPageData } from "@/lib/validation";
 
@@ -27,7 +28,7 @@ export function CommercialSectionPart({data,part,copy,processSteps}:{processStep
 
   switch(part){
     case "offer":return <LimitedOfferSection offer={data.offer} packages={data.packages}/>;
-    case "packages":return <PricingSection packages={data.packages} featuredTestimonial={pricingProof} hasActiveOffer={data.offer?.computedStatus==="active"} title={copy?.packagesTitle||undefined}/>;
+    case "packages":return <PricingSection artworks={Object.fromEntries(Object.entries(readPackageArtworks(data.settings[PACKAGE_ART_KEY])).filter(([id])=>data.packages.some(p=>p.id===id)))} packages={data.packages} featuredTestimonial={pricingProof} hasActiveOffer={data.offer?.computedStatus==="active"} title={copy?.packagesTitle||undefined}/>;
     case "process":return <ProcessSection title={copy?.processTitle||undefined} description={copy?.processDescription||undefined} steps={processSteps}/>;
     case "testimonials":return <TestimonialsSection testimonials={testimonials} title={copy?.testimonialsTitle||undefined}/>;
     case "faq":return <FaqSection faqs={data.faqs} title={copy?.faqTitle||undefined}/>;
